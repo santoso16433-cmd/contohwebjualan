@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍜 Mie Mantap - Pemesanan & Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ff8a65, #ff7043);
+    color: #333;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  header {
+    background: #fff3;
+    backdrop-filter: blur(8px);
+    padding: 15px;
+    position: sticky;
+    top: 0;
+    text-align: center;
+    color: white;
+    font-weight: 800;
+    font-size: 22px;
+    z-index: 10;
+  }
+  .menu-section {
+    padding: 30px 20px;
+    text-align: center;
+    color: white;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 20px;
+    max-width: 1000px;
+    margin: 30px auto;
+  }
+  .menu-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    color: #333;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+  }
+  .menu-card:hover { transform: translateY(-5px); }
+  .menu-emoji { font-size: 45px; }
+  .menu-title { font-size: 20px; font-weight: 700; margin-top: 10px; }
+  .menu-price { font-weight: 700; color: #ff7043; margin-bottom: 10px; }
+  .buy-btn {
+    background: linear-gradient(135deg, #ff8a65, #ff7043);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: 700;
+    width: 100%;
+  }
+  .rate-btn {
+    background: linear-gradient(135deg, #ff8a65, #ff7043);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    width: 220px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 25px;
+  }
+  .footer {
+    padding: 30px 10px;
+    text-align: center;
+    color: white;
+    background: #00000020;
+    margin-top: 50px;
+  }
+  .footer a { color: #fff; text-decoration: underline; }
+
+  /* Popup */
+  .popup, .rating-modal, .progress-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  .popup-box, .rating-box {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+  }
+  .popup input, .popup select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+  }
+  .confirm-btn {
+    background: linear-gradient(135deg,#34a853,#0f9d58);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    width: 100%;
+    font-weight: 700;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+  .confirm-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .upload-label {
+    background: linear-gradient(135deg,#4285f4,#0f9d58);
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    display: block;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  input[type="file"] { display: none; }
+  .pay-info {
+    background: #f3f3f3;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #333;
+  }
+  img.qr-dana { width: 150px; height: 150px; margin-top: 10px; }
+
+  /* Progress */
+  .progress-container {
+    background: rgba(0,0,0,0.85);
+    flex-direction: column;
+    color: white;
+    text-align: center;
+  }
+  .progress-bar {
+    width: 80%;
+    background: #333;
+    border-radius: 20px;
+    overflow: hidden;
+    height: 20px;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff8a65, #ff7043);
+    border-radius: 20px;
+    transition: width 0.4s;
+  }
+  .loading-icon {
+    font-size: 40px;
+    animation: spin 1s linear infinite;
+    margin-top: 15px;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  /* Rating */
+  .stars { display: flex; justify-content: center; margin: 10px 0; }
+  .star { font-size: 30px; color: #ccc; cursor: pointer; transition: 0.3s; }
+  .star.active { color: #ff8a65; transform: scale(1.2); }
+  .rate-input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; margin-top: 10px; }
+  .send-saran { background: linear-gradient(135deg,#4285f4,#34a853); color: white; border: none; padding: 12px; border-radius: 10px; width: 100%; font-weight: 700; margin-top: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>🍜 Mie Mantap - Delivery</header>
+
+<section class="menu-section">
+  <h2>Menu Spesial Kami</h2>
+  <div class="menu-grid">
+    <div class="menu-card">
+      <div class="menu-emoji">🌶️🍜</div>
+      <div class="menu-title">Mie Ayam Pedas</div>
+      <div class="menu-price">Rp 18.000</div>
+      <button class="buy-btn" onclick="beli('Mie Ayam Pedas',18000)">Beli Sekarang</button>
+    </div>
+    <div class="menu-card">
+      <div class="menu-emoji">🍳🍜</div>
+      <div class="menu-title">Mie Goreng Spesial</div>
+      <div class="menu-price">Rp 16.000</div>
+      <button class="buy-btn" onclick="beli('Mie Goreng Spesial',16000)">Beli Sekarang</button>
+    </div>
+    <div class="menu-card">
+      <div class="menu-emoji">🥢🍜</div>
+      <div class="menu-title">Mie Kuah Original</div>
+      <div class="menu-price">Rp 20.000</div>
+      <button class="buy-btn" onclick="beli('Mie Kuah Original',20000)">Beli Sekarang</button>
+    </div>
+  </div>
+
+  <button class="rate-btn" onclick="openRating()">💬 Beri Rating / Saran</button>
+</section>
+
+<footer class="footer">
+  <p><i class="fab fa-whatsapp"></i> CS: <a href="https://wa.me/6281328677858" target="_blank">0813-2867-7858</a></p>
+</footer>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <h3>Konfirmasi Pembelian</h3>
+    <label>Nama Pembeli:</label>
+    <input type="text" id="popupNamaPembeli" placeholder="Masukkan nama kamu..." required>
+    <p id="popupNama"></p>
+    <label>Jumlah Porsi:</label>
+    <input type="number" id="popupQty" value="1" min="1">
+    <label>Jenis Pesanan:</label>
+    <select id="popupJenis" onchange="toggleAntar()">
+      <option value="ambil">Ambil Sendiri</option>
+      <option value="antar">Pesan Antar</option>
+    </select>
+    <div id="antarForm" style="display:none;">
+      <label>Alamat Pengiriman:</label>
+      <input type="text" id="popupAlamat" placeholder="Tulis alamat lengkap...">
+      <label>Jarak (Km):</label>
+      <input type="number" id="popupJarak" min="1" placeholder="Contoh: 3" oninput="hitungTotal()">
+    </div>
+    <label>Metode Pembayaran:</label>
+    <select id="popupBayar" onchange="updateBayarInfo()">
+      <option value="DANA">DANA</option>
+      <option value="M-Banking">M-Banking</option>
+    </select>
+    <p><strong>Total:</strong> <span id="popupTotal"></span></p>
+    <div class="pay-info" id="payInfo"></div>
+    <label for="uploadBukti" class="upload-label"><i class="fas fa-upload"></i> Upload Bukti Pembayaran</label>
+    <input type="file" id="uploadBukti" accept="image/*" onchange="previewBukti(event)">
+    <img id="previewImage" style="display:none;margin-top:10px;border-radius:8px;max-width:100%;">
+    <button class="confirm-btn" id="confirmBtn" onclick="konfirmasi()" disabled>Konfirmasi Pembelian</button>
+    <button onclick="closePopup()" style="margin-top:8px;background:#ccc;border:none;padding:10px;border-radius:8px;width:100%;cursor:pointer;">Batal</button>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-container" id="progressContainer">
+  <div>
+    <i class="fas fa-utensils loading-icon"></i>
+    <h3 id="progressText">Pesanan kamu sedang dibuat...</h3>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  storeName: 'Mie Mantap',
+  whatsappCS: '6281328677858',
+  danaQR: 'qr-dana.jpeg'
+};
+let itemDipilih = { nama:'', harga:0 };
+
+function beli(nama,harga){
+  itemDipilih={nama,harga};
+  document.getElementById('popupNama').innerText=`${nama} - Rp ${harga.toLocaleString('id-ID')}`;
+  document.getElementById('popupQty').value=1;
+  document.getElementById('popupTotal').innerText='Rp '+harga.toLocaleString('id-ID');
+  document.getElementById('popup').style.display='flex';
+  updateBayarInfo();
+}
+
+function closePopup(){document.getElementById('popup').style.display='none';}
+
+function toggleAntar(){
+  const jenis=document.getElementById('popupJenis').value;
+  document.getElementById('antarForm').style.display=(jenis==='antar')?'block':'none';
+  hitungTotal();
+}
+
+document.getElementById('popupQty').addEventListener('input',hitungTotal);
+function hitungTotal(){
+  const qty=parseInt(document.getElementById('popupQty').value);
+  const jenis=document.getElementById('popupJenis').value;
+  const jarak=parseInt(document.getElementById('popupJarak').value)||0;
+  let total=itemDipilih.harga*qty;
+  if(jenis==='antar'){ total+=jarak*7000; }
+  document.getElementById('popupTotal').innerText='Rp '+total.toLocaleString('id-ID');
+}
+
+function updateBayarInfo(){
+  const metode=popupBayar.value,info=payInfo;
+  if(metode==='DANA'){
+    info.innerHTML=`<strong>Pembayaran via DANA</strong><br><img src="${CONFIG.danaQR}" alt="QR DANA" class="qr-dana"><br><small>Scan QR resmi di atas atau kirim ke akun DANA kamu.</small>`;
+  } else {
+    info.innerHTML=`<strong>Pembayaran via M-Banking</strong><br>Hubungi <a href="https://wa.me/${CONFIG.whatsappCS}" target="_blank">Customer Service</a> untuk detail rekening.`;
+  }
+}
+
+function previewBukti(e){
+  const f=e.target.files[0];
+  if(f){
+    const r=new FileReader();
+    r.onload=function(ev){
+      previewImage.src=ev.target.result;
+      previewImage.style.display='block';
+      document.getElementById('confirmBtn').disabled=false;
+    };
+    r.readAsDataURL(f);
+  }
+}
+
+function konfirmasi(){
+  const namaPembeli=document.getElementById('popupNamaPembeli').value.trim();
+  if(!namaPembeli){ alert("⚠️ Silakan isi nama pembeli terlebih dahulu."); return; }
+  if(document.getElementById('confirmBtn').disabled){
+    alert("⚠️ Silakan upload bukti pembayaran terlebih dahulu!");
+    return;
+  }
+
+  // Buka chat WhatsApp
+  const jenis=document.getElementById('popupJenis').value;
+  const alamat=document.getElementById('popupAlamat').value;
+  const total=document.getElementById('popupTotal').innerText;
+  const pesan=`Halo Mie Mantap 🍜%0A%0A👤 Nama: ${encodeURIComponent(namaPembeli)}%0A🍽️ Pesanan: ${encodeURIComponent(itemDipilih.nama)}%0A🚚 Jenis: ${jenis==='antar'?'Pesan Antar':'Ambil Sendiri'}%0A💰 Total: ${total}%0A%0A📸 Bukti pembayaran sudah diupload ✅%0A${jenis==='antar'?'📍 Alamat: '+encodeURIComponent(alamat):''}`;
+  window.open(`https://wa.me/${CONFIG.whatsappCS}?text=${pesan}`,'_blank');
+
+  // Simulasi progress otomatis
+  document.getElementById('popup').style.display='none';
+  const progress=document.getElementById('progressContainer');
+  const fill=document.getElementById('progressFill');
+  const text=document.getElementById('progressText');
+  progress.style.display='flex';
+
+  let stage=0;
+  const stages=(jenis==='antar')
+    ? ["Pesanan kamu sedang dibuat 🍳","Pesanan sedang dikirim 🚚","Pesanan telah sampai ✅"]
+    : ["Pesanan kamu sedang dibuat 🍳","Pesanan siap diambil ✅"];
+  const step=(jenis==='antar')?3:2;
+  let percent=0;
+  const interval=setInterval(()=>{
+    percent += 100/step;
+    fill.style.width=percent+'%';
+    text.innerText=stages[stage];
+    stage++;
+    if(stage>=stages.length){
+      clearInterval(interval);
+      setTimeout(()=>{
+        progress.style.display='none';
+        fill.style.width='0%';
+        alert('🎉 Terima kasih sudah berbelanja di Mie Mantap 🍜');
+      },1000);
+    }
+  },3000);
+}
+</script>
+</body>
+</html>
